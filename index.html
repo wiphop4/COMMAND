@@ -1218,13 +1218,8 @@ function ankiPrompt(s){
  '- Front ต้องเป็นคำถามที่บังคับให้นึกออกเอง ห้ามเป็นคำถามที่เดาได้\n- ใช้หลัก minimum information principle (1 การ์ด = 1 ความรู้)\n'+
  '- ส่งออกเป็น CSV 2 คอลัมน์ Front,Back ครอบด้วย code block'}
 /* ------------------------------ AI HUB ------------------------------ */
-function aiLeft(a){if(!a.resetAt)return 0;var m=Math.ceil((a.resetAt-Date.now())/60000);return m>0?m:0}
-function aiUrl(a){
- var u=a.u||'',n=parseInt(a.acctIdx,10);
- if(isNaN(n)||n<0)return u;
- if(u.indexOf('google.com')>=0||u.indexOf('gemini')>=0||u.indexOf('notebooklm')>=0||u.indexOf('aistudio')>=0)
-  return u+(u.indexOf('?')>=0?'&':'?')+'authuser='+n;
- return u}
+
+
 /* งาน IDEA / คลังโจทย์ ที่กำหนดวันแล้ว → ดันเข้าระบบงานอัตโนมัติ */
 function syncItemTasks(){var ch=false;
  [['ideas','💡','p5'],['probs','📐','p1']].forEach(function(cf){
@@ -7148,7 +7143,7 @@ function cd(ms){var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math
 function url(a){var u=a.url||'';if(a.au!==''&&a.au!=null&&u&&/google\.com/.test(u)){u+=(u.indexOf('?')<0?'?':'&')+'authuser='+encodeURIComponent(a.au)}return u}
 function stBadge(a,now){var s=stateOf(a,now);return s.k==='limit'?'<span class="pill" data-ah-cd="'+E(a.id)+'" style="color:var(--er,#f66);border-color:var(--er,#f66)">⏳ '+cd(s.left)+'</span>':s.k==='busy'?'<span class="pill" style="color:var(--warn,#fb2);border-color:var(--warn,#fb2)">● ทำงานอยู่</span>':'<span class="pill" style="color:var(--ok,#3d9);border-color:var(--ok,#3d9)">'+(a.rd&&now-a.rd<6e5?'✅ เติมแล้ว':'● ว่าง')+'</span>'}
 function btns(a,now){var s=stateOf(a,now);return(a.url?'<button class="btn" data-act="ahOpen50" data-val="'+E(a.id)+'">เปิด</button>':'')+(s.k==='limit'?'<button class="pill" data-act="ahFree50" data-val="'+E(a.id)+'">ว่างแล้ว</button>':'<button class="pill" data-act="ahLimit50" data-val="'+E(a.id)+'">หมดลิมิต</button>')+(s.k==='busy'?'<button class="pill" data-act="ahFree50" data-val="'+E(a.id)+'">เลิกทำงาน</button>':s.k==='free'?'<button class="pill" data-act="ahBusy50" data-val="'+E(a.id)+'">กำลังใช้</button>':'')}
-function taskList(a,kind){var L=items(a,kind);return L.map(function(x){return'<div class="row" style="gap:6px;padding:3px 0;font-size:.86rem"><span style="flex:1;white-space:normal">'+(kind==='q'?'':'📌 ')+E(x.t)+'</span><button class="pill" data-act="ahTaskDel50" data-val="'+E(a.id)+'|'+kind+'|'+E(x.k)+'" aria-label="'+(kind==='q'?'เสร็จ':'ลบ')+'">'+(kind==='q'?'✓':'✕')+'</button></div>'}).join('')||'<div class="hc-muted" style="font-size:.8rem">—</div>'}
+
 function card(a,now){return'<article class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;align-items:center">'+logo(a,44)+'<div style="flex:1;min-width:0"><b style="white-space:normal">'+E(a.ai)+'</b> <span class="hc-muted">'+E(a.acct||'')+'</span> '+hkChip(a)+'<div style="margin-top:3px">'+stBadge(a,now)+'</div></div><button class="pill" data-act="ahEdit50" data-val="'+E(a.id)+'" aria-label="แก้ไข">⚙</button><button class="pill" data-act="ahDelAcc50" data-val="'+E(a.id)+'" aria-label="ลบบัญชี">🗑</button></div>'+
  (a.note?'<div class="hc-muted" style="font-size:.82rem;margin:6px 0;white-space:normal">'+E(a.note)+'</div>':'')+'<div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">'+btns(a,now)+'</div>'+
  ''+
@@ -7890,7 +7885,7 @@ function aname(a){return(a.ai||'AI')+(a.acct?' '+a.acct:'')+(a.short?' · '+a.sh
 function isFree(a){var now=Date.now();return a.st!=='busy'&&!(a.st==='limit'&&a.until>now)}
 function plSelect(){var ps=D.prompts||[];if(!ps.length)return'';var g={};ps.forEach(function(p){var c=(p.category||'').trim()||'ไม่ระบุหมวด';(g[c]=g[c]||[]).push(p)});return '<div class="f"><label class="lbl">เลือกจากคลังพรอมพ์ (ถ้ามี)</label><select id="aq_pl"><option value="">— พิมพ์เอง / ไม่ใช้คลัง —</option>'+Object.keys(g).map(function(c){return '<optgroup label="'+E(c)+'">'+g[c].map(function(p){return '<option value="'+E(p.id)+'">'+E(p.title)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></div>'}
 function prSel(c){var v=c.pr||2;return '<div class="f"><label class="lbl">ความสำคัญ</label><div class="row" id="aq_pr" style="gap:6px">'+[[1,'🔴 สำคัญมาก'],[2,'🟡 ปานกลาง'],[3,'🟢 ไม่รีบ']].map(function(x){return '<button type="button" class="pill prb50 p'+x[0]+(x[0]===v?' sel':'')+'" data-pr="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
-function qcd(ms){var t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60);return(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(t%60).padStart(2,'0')}
+
 function qall(){var o={q:0,doing:1,done:2};return Object.keys(QH().q).map(function(k){return QH().q[k]}).filter(function(x){return x&&!x.del}).sort(function(a,b){return(o[a.st]-o[b.st])||((a.pr||2)-(b.pr||2))||((a.at||0)-(b.at||0))})}
 function qcount(){var l=qall();return{q:l.filter(function(x){return x.st!=='done'}).length,doing:0}}
 function dropFiles(it){var fs=(it&&it.files)||[];if(!fs.length)return 0;fs.forEach(function(m){try{localDB33('kv','readwrite',function(s){return s.delete('aiqf:'+m.id)}).catch(function(){})}catch(x){}});it.fdel=(it.fdel||0)+fs.length;it.files=[];return fs.length}
@@ -8571,10 +8566,67 @@ ACT.tcasTick65=function(id){var dm=doneMap();setDone(id,!dm[id]);save(1);render(
 ACT.tcasDay65=function(ds){var d=PLAN.find(function(x){return x.d===ds});if(!d)return;d.i.forEach(function(it,ix){if(it.t==='MUST')setDone('tcd:'+ds+'#'+ix,true)});save(1);render();toast('ติ๊กงาน MUST ของวันนั้นครบแล้ว','ok')};
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.tcs65)OPEN65[d.dataset.tcs65]=d.open},true);
 
+/* ---------- v67 stage1: หน้า "วันนี้" (Today hub) ---------- */
+document.head.insertAdjacentHTML('beforeend','<style id="today66css">.th66 .hd{display:flex;align-items:center;gap:14px}.th66 .ring{width:76px;height:76px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:conic-gradient(var(--ok) var(--p),var(--s3) 0)}.th66 .ring i{width:58px;height:58px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font:700 17px Kanit,sans-serif;font-style:normal}.th66 h2{font-size:20px}.th66 small{color:var(--tx2)}.th66 .nx{border:1px solid var(--pri);background:linear-gradient(140deg,rgba(108,140,255,.16),rgba(138,108,255,.1))}.th66 .nx b{display:block;font:600 16px/1.45 Kanit,sans-serif;margin:6px 0 12px}.th66 .nx .btn{width:100%;padding:13px;font-weight:600}.th66 .cd{display:flex;gap:8px}.th66 .cd div{flex:1;text-align:center;padding:11px 6px;border-radius:12px;background:var(--s2);border:1px solid var(--bd)}.th66 .cd b{display:block;font:700 24px Kanit,sans-serif}.th66 .cd .hot b{color:var(--warn)}.th66 .sec{font:600 12px Kanit,sans-serif;color:var(--tx3);margin:12px 0 4px;letter-spacing:.04em}.th66 .tm{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;color:var(--tx2)}</style>');
+VS.todayhub=function(){
+ var s=stats65(),st=status65(s),dm=s.dm,t=s.today,d=PLAN.find(function(x){return x.d===t}),h='<div class="th66">';
+ var items=d?d.i.map(function(it,ix){return{id:'tcd:'+t+'#'+ix,d:t,ix:ix,it:it}}):[];
+ var must=items.filter(function(x){return x.it.t==='MUST'}),k=must.filter(function(x){return dm[x.id]}).length,p=must.length?Math.round(100*k/must.length):0;
+ var nx=must.filter(function(x){return !dm[x.id]})[0],fx=items.filter(function(x){return x.it.t==='FIXED'});
+ h+='<section class="card"><div class="hd"><div class="ring" style="--p:'+p+'%"><i>'+(must.length?k+'/'+must.length:'—')+'</i></div><div><h2>วันนี้ · '+esc(d?d.l:'ไม่มีแผน')+'</h2><small>'+fwd(t)+' '+fth(t,{day:'numeric',month:'long'})+'</small><div class="tcst65 '+st.cls+'" style="margin-top:6px"><b>'+esc(st.txt)+'</b></div></div></div>'+(fx.length?'<div class="task-sub" style="margin-top:10px">'+esc(fx[0].it.x)+'</div>':'')+'</section>';
+ if(must.length&&!nx)h+='<section class="card nx"><small>🎉 ครบทุกงานของวันนี้แล้ว</small><b>พักได้ · เช็กยอดแล้วนอนให้ตรงเวลา</b></section>';
+ else if(nx)h+='<section class="card nx"><small>▶ ทำต่อ · งานถัดไป</small><b>'+esc(nx.it.x)+'</b><button class="btn" data-act="tcasTick65" data-val="'+nx.id+'">✓ เสร็จแล้ว</button></section>';
+ h+='<section class="card"><div class="cd">'+EXAMS.map(function(e){var n=dl(e.date);return'<div class="'+(n<=120&&n>=0?'hot':'')+'"><small>'+esc(e.short)+'</small><b>'+(n<0?'จบ':n)+'</b><small>วัน</small></div>'}).join('')+'</div></section>';
+ if(items.length){h+='<section class="card"><div class="ch"><h3>งานวันนี้</h3><button class="pill" data-act="go" data-val="tcashq">ทั้งแผน</button></div>';
+  ['เช้า','บ่าย'].forEach(function(sec){var r=items.filter(function(x){return x.it.s===sec&&x.it.t!=='FIXED'});if(r.length)h+='<div class="sec">'+(sec==='เช้า'?'☀ เช้า':'🌙 บ่าย')+'</div>'+r.map(function(x){return itemRow65(x,dm)}).join('')});h+='</section>'}
+ h+='<section class="card"><div class="ch"><h3>ความคืบหน้า</h3></div>'+bar65('MATH TCAS',s.math,'ข้อ',pace65(s.math))+bar65('TPAT3 OnDemand',s.tpat,'ข้อ','')+(s.overdue.length?'<button class="pill" style="margin-top:10px" data-act="go" data-val="tcashq">⏳ ค้าง '+s.overdue.length+' งาน · ดูรายการ</button>':'')+'</section>';
+ var nd=PLAN.filter(function(x){return x.d>t})[0];
+ if(nd){var nm=nd.i.filter(function(x){return x.t==='MUST'});h+='<section class="card"><div class="ch"><h3>พรุ่งนี้ · '+esc(nd.l)+'</h3><small>'+fwd(nd.d)+' '+fth(nd.d)+'</small></div>'+nm.slice(0,3).map(function(x){return'<div class="tm"><span>'+esc(shorten65(x.x))+'</span></div>'}).join('')+(nm.length>3?'<small>+'+(nm.length-3)+' งาน</small>':'')+'</section>'}
+ return h+'</div>'};
+TT.todayhub='วันนี้';
+try{if(!sessionStorage.getItem('th66')){sessionStorage.setItem('th66','1');setTimeout(function(){go('todayhub')},350)}}catch(e){}
+/* ---------- v67: ดีไซน์ใหม่ · เมนูล่าง 5 แท็บ · นำเข้าแผนใหม่ ---------- */
+document.head.insertAdjacentHTML('beforeend','<style id="ui67css">:root{--bg:#0A0D13;--s1:#11151D;--s2:#171C27;--s3:#1F2533;--bd:#212837;--bd2:#2F384B;--tx:#EEF1F8;--tx2:#A3ACBF;--tx3:#6C768A;--pri:#7C9CFF;--pri2:#9A7CFF;--r:18px;--r2:13px;--r3:10px}body{font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}h1,h2,h3{letter-spacing:-.01em}.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);box-shadow:none;content-visibility:auto;contain-intrinsic-size:auto 160px}.btn{border-radius:12px;font-weight:600}.pill{border-radius:99px}input,textarea,select{border-radius:12px;background:var(--s2)}#top{background:var(--bg);border-bottom:1px solid var(--bd)}#nav{background:var(--s1);border-top:1px solid var(--bd);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);gap:4px;overflow:visible}#nav .nv{flex:1;min-width:0;font-size:10.5px;gap:3px;padding:8px 2px;border-radius:14px;color:var(--tx3);font-weight:500}#nav .nv b{font-size:19px}#nav .nv.on{color:var(--pri);background:rgba(124,156,255,.13);font-weight:600}#fab{border-radius:18px}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}</style>');
+function parsePlan67(md){var days=[],cur=null,sec='';
+ function rng(x){var t=0,m,re=/(\d+)–(\d+)/g;while((m=re.exec(x)))t+=+m[2]-+m[1]+1;return t}
+ function cls(x){var c=x.replace(/^\d+:\d+–\d+:\d+ /,''),k='OTHER',e={};
+  if(/^(\d+:\d+–\d+:\d+ )?ERROR LOG/.test(x))k='EL';else if(c.indexOf('INT ')===0)k='INT';
+  else if(c.indexOf('MATH ')===0&&c.indexOf('ข้อ')>0){k='MATH';e.m=rng(c.split('ข้อ').slice(1).join('ข้อ'))}
+  else if(c.indexOf('TPAT3 OD:')===0){k='TPAT';e.p=rng(c)}
+  else if(c.indexOf('เฉลย')===0)k='ANS';else if(c.indexOf('MOCK ')===0)k='MOCK';else if(c.indexOf('เช็กยอด')===0)k='CHK';
+  else if(c.indexOf('Chula')===0)k='CHULA';else if(c.indexOf('โน้ต')===0)k='NOTE';return[k,e]}
+ String(md).split(/\r?\n/).forEach(function(l){l=l.replace(/\s+$/,'');var m=l.match(/^### (\d{4}-\d\d-\d\d) \(([^)]+)\) — (.+)$/);
+  if(m){cur={d:m[1],w:m[2],l:m[3].trim(),i:[]};days.push(cur);sec='';return}
+  if(!cur)return;if(l==='**เช้า**'||l==='**บ่าย**'){sec=l.replace(/\*/g,'');return}
+  m=l.match(/^- \[(FIXED|MUST|OPT)\] (.+)$/);if(!m)return;
+  var x=m[2].replace(/□/g,'☐').replace(/['\\]/g,'’'),r=cls(x),o={t:m[1],s:m[1]==='FIXED'?sec:(sec||'เช้า'),x:x,k:m[1]==='FIXED'?'OTHER':r[0]};
+  if(m[1]!=='FIXED'){if(r[1].m!=null)o.m=r[1].m;if(r[1].p!=null)o.p=r[1].p}cur.i.push(o)});
+ days.forEach(function(d){if(!d.i.some(function(it){return it.t==='FIXED'&&it.x.indexOf('ตื่น')===0}))d.i.unshift({t:'FIXED',s:'',x:'ตื่น 6:00 · นอน 21:30',k:'OTHER'})});
+ return days}
+
+var TABS67=[['todayhub','🏠','วันนี้'],['tcashq','🎯','แผน'],['probs','∑','ฝึก'],['health','♥','สุขภาพ']];
+document.getElementById('nav').innerHTML=TABS67.map(function(x){return '<button class="nv" data-act="go" data-val="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</button>'}).join('')+'<button class="nv" data-act="navMenu28"><b>☰</b>เพิ่มเติม</button>';
+var ST67={probs:1,srs:1,patterns:1,reviewFlow:1,errorlogs:1,ankiQueue:1,mock:1,prac:1},HE67={health:1,exercise:1,skincare:1,habits:1};
+function markNav67(){try{document.querySelectorAll('#nav .nv[data-val]').forEach(function(b){var t=b.dataset.val;b.classList.toggle('on',t===view||(t==='probs'&&!!ST67[view])||(t==='health'&&!!HE67[view]))})}catch(e){}}
+var goUI67=go;go=function(v){goUI67(v);markNav67()};
+var rUI67=render;render=function(){var r=rUI67.apply(this,arguments);markNav67();return r};
+var APPL67=0;
+function applyPlan67(){var p=D&&D.set&&D.set.plan67;if(!p||!p.days||p.v===APPL67)return;
+ Object.keys(p.days).sort().forEach(function(k){var d=p.days[k],ix=PLAN.findIndex(function(x){return x.d===k});if(ix>=0)PLAN[ix]=d;else{var at=PLAN.findIndex(function(x){return x.d>k});if(at<0)PLAN.push(d);else PLAN.splice(at,0,d)}});
+ ITEMS.length=0;PLAN.forEach(function(d){d.i.forEach(function(it,ix){ITEMS.push({id:'tcd:'+d.d+'#'+ix,d:d.d,ix:ix,it:it,day:d})})});APPL67=p.v}
+try{applyPlan67()}catch(e){console.error('plan67',e)}
+var tq67=VS.tcashq;VS.tcashq=function(){try{applyPlan67()}catch(e){}return tq67()+'<section class="card"><div class="ch"><h3>📥 นำเข้าแผนใหม่</h3></div><div class="task-sub">วางหรือเลือกไฟล์แผน (.md) · วันที่ตรงกันจะถูกแทนที่ วันอื่นและการติ๊กเดิมยังอยู่</div><button class="btn" style="margin-top:10px" data-act="planImp67">เลือก / วางแผน</button></section>'};
+ACT.planImp67=function(){sheet('<h3>นำเข้าแผนใหม่</h3><div class="f"><input type="file" id="pi67f" accept=".md,.txt,text/markdown,text/plain"></div><div class="f"><textarea id="pi67t" rows="8" placeholder="หรือวางข้อความแผนที่นี่"></textarea></div><div id="pi67s" class="task-sub">รอข้อมูล…</div><button class="btn ok" id="pi67b" style="width:100%;margin-top:10px" disabled>ใช้แผนนี้</button>');
+ var f=document.getElementById('pi67f'),t=document.getElementById('pi67t'),b=document.getElementById('pi67b'),o=document.getElementById('pi67s'),days=[];
+ function chk(){days=parsePlan67(t.value);var m=0,p=0;days.forEach(function(d){d.i.forEach(function(i){if(i.t==='MUST'){m+=i.m||0;p+=i.p||0}})});
+  o.textContent=days.length?'พบ '+days.length+' วัน · '+days[0].d+' → '+days[days.length-1].d+' · MATH '+m+' ข้อ · TPAT3 '+p+' ข้อ':'ไม่พบหัวข้อวัน (### YYYY-MM-DD (วัน) — ที่)';b.disabled=!days.length}
+ f.onchange=function(){if(!f.files[0])return;var r=new FileReader();r.onload=function(){t.value=r.result;chk()};r.readAsText(f.files[0])};t.oninput=chk;
+ b.onclick=function(){D.set=D.set||{};var p=D.set.plan67||{days:{}};days.forEach(function(d){p.days[d.d]=d});p.v=Date.now();D.set.plan67=p;applyPlan67();save(1);closeSheet();render();toast('นำเข้าแผน '+days.length+' วันแล้ว','ok')}};
+markNav67();
 /* ---------- เมนู: TCAS อยู่บนสุด สีแดงกระพริบ ---------- */
-NAV28.unshift(['🚨 เฉพาะกิจ','#ff3b3b',[['tcashq','🚨','TCAS'],['maxalert','⏰','เตือนสูงสุด']]]);
+NAV28.unshift(['🏠 วันนี้','#719dff',[['todayhub','🏠','วันนี้']]],['🚨 เฉพาะกิจ','#ff3b3b',[['tcashq','🚨','TCAS'],['maxalert','⏰','เตือนสูงสุด']]]);
 document.getElementById('side').innerHTML=document.querySelector('#side .brand').outerHTML+navGroups28(false);
-document.getElementById('nav').insertAdjacentHTML('afterbegin','<button class="nv" data-act="go" data-val="tcashq"><b>🚨</b>TCAS</button>');
+
 
 /* ---------- CSS ---------- */
 document.head.insertAdjacentHTML('beforeend','<style id="tcas65css">'+
